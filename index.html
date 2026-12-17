@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="สแตนเลส">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./icon-180.png">
+    <meta name="theme-color" content="#1e3a8a">
+    <title>คำนวณน้ำหนักสแตนเลส</title>
+    <style>
+        :root {
+            --primary: #1d4ed8;
+            --primary-light: #eff6ff;
+            --success: #15803d;
+            --danger: #dc2626;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --text: #1e293b;
+            --text-secondary: #64748b;
+            --radius: 14px;
+            --shadow: 0 1px 4px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding-bottom: 40px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            color: white;
+            padding: calc(env(safe-area-inset-top) + 18px) 16px 18px;
+            text-align: center;
+        }
+
+        header h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.3px; }
+        header p { font-size: 12px; opacity: 0.75; margin-top: 3px; }
+
+        .container { padding: 14px; max-width: 480px; margin: 0 auto; }
+
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .form-group { margin-bottom: 11px; }
+
+        input[type="number"],
+        input[type="text"] {
+            width: 100%;
+            padding: 10px 58px 10px 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 9px;
+            font-size: 15px;
+            color: var(--text);
+            background: white;
+            -webkit-appearance: none;
+            appearance: none;
+            transition: border-color 0.15s, background 0.15s;
+        }
+
+        input[type="number"]:focus,
+        input[type="text"]:focus { outline: none; border-color: var(--primary); }
+
+        /* Inch mode input — subtle blue tint */
+        input.inch-input {
+            background: #eff6ff;
+            border-color: #93c5fd;
+        }
+        input.inch-input:focus { border-color: var(--primary); }
+
+        .input-wrap { position: relative; }
+        .input-unit {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 11px;
+            color: var(--text-secondary);
+            pointer-events: none;
+        }
+
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+        .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9px; }
+
+        /* Grade selector */
+        .grade-row { display: flex; gap: 8px; }
+        .grade-btn {
+            flex: 1;
+            padding: 9px 4px 7px;
+            border: 1.5px solid var(--border);
+            border-radius: 9px;
+            background: white;
+            text-align: center;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            line-height: 1.3;
+        }
+        .grade-btn .sub { font-size: 10px; font-weight: 400; display: block; }
+        .grade-btn.active { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+
+        /* Shape selector */
+        .shape-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 7px;
+        }
+        .shape-btn {
+            padding: 9px 3px 7px;
+            border: 1.5px solid var(--border);
+            border-radius: 9px;
+            background: white;
+            text-align: center;
+            cursor: pointer;
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+        .shape-btn .icon { font-size: 18px; display: block; margin-bottom: 2px; }
+        .shape-btn.active { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+
+        /* Result */
+        .result-box {
+            background: linear-gradient(135deg, #eff6ff, #dbeafe);
+            border: 1.5px solid #bfdbfe;
+            border-radius: 11px;
+            padding: 14px;
+            text-align: center;
+            margin-top: 4px;
+        }
+        .result-label { font-size: 12px; color: var(--text-secondary); }
+        .result-val { font-size: 32px; font-weight: 800; color: var(--primary); line-height: 1.2; }
+        .result-sub { font-size: 11px; color: var(--text-secondary); margin-top: 3px; }
+
+        /* Buttons */
+        .btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .btn:active { opacity: 0.85; transform: scale(0.98); }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-success { background: #16a34a; color: white; }
+        .btn-danger-soft {
+            width: 100%;
+            padding: 12px;
+            background: #fee2e2;
+            color: var(--danger);
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        /* Divider */
+        .divider { height: 1px; background: var(--border); margin: 13px 0; }
+
+        /* List section */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .section-title { font-size: 15px; font-weight: 700; }
+        .badge {
+            font-size: 11px;
+            background: var(--primary);
+            color: white;
+            padding: 2px 9px;
+            border-radius: 20px;
+            font-weight: 700;
+        }
+
+        /* Item card */
+        .item-card {
+            background: var(--card);
+            border-radius: 11px;
+            padding: 12px 13px;
+            margin-bottom: 8px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: fadeIn 0.2s ease;
+        }
+        @keyframes fadeIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
+
+        .item-icon { font-size: 26px; flex-shrink: 0; }
+        .item-info { flex: 1; min-width: 0; }
+        .item-name { font-size: 13px; font-weight: 700; }
+        .item-detail { font-size: 11px; color: var(--text-secondary); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .item-right { text-align: right; flex-shrink: 0; }
+        .item-weight { font-size: 16px; font-weight: 800; color: var(--primary); }
+        .item-weight-unit { font-size: 11px; font-weight: 400; color: var(--text-secondary); }
+        .del-btn {
+            margin-top: 5px;
+            padding: 4px 10px;
+            background: #fee2e2;
+            color: var(--danger);
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Total */
+        .total-card {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            border-radius: var(--radius);
+            padding: 22px 16px;
+            text-align: center;
+            color: white;
+            margin-bottom: 10px;
+        }
+        .total-label { font-size: 13px; opacity: 0.8; }
+        .total-val { font-size: 44px; font-weight: 900; margin: 4px 0 2px; }
+        .total-unit { font-size: 15px; opacity: 0.8; }
+        .total-meta { font-size: 12px; opacity: 0.65; margin-top: 8px; }
+
+        /* Empty */
+        .empty-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 32px 16px;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+        .empty-icon { font-size: 40px; margin-bottom: 10px; }
+        .empty-text { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+
+        /* Diagram */
+        .diagram-box { margin-bottom: 12px; background: #f0f9ff; border-radius: 10px; overflow: hidden; }
+        .diagram-box svg { width: 100%; display: block; }
+
+        /* Per-field unit toggle button */
+        .field-unit-btn {
+            position:absolute; right:6px; top:50%; transform:translateY(-50%);
+            padding:4px 8px; border:1.5px solid var(--border); border-radius:7px;
+            background:white; font-size:11px; font-weight:700; color:var(--text-secondary);
+            cursor:pointer; line-height:1.4; white-space:nowrap;
+            transition: all 0.15s; min-width:36px; text-align:center;
+        }
+        .field-unit-btn:hover { border-color: #94a3b8; color: var(--text); }
+        .field-unit-btn.inch {
+            border-color:var(--primary); color:var(--primary);
+            background:var(--primary-light); box-shadow: 0 0 0 1px #bfdbfe;
+        }
+
+        /* Conversion hint */
+        .conv-hint { font-size:11px; color:var(--primary); font-weight:600; margin-top:3px; min-height:15px; }
+
+        /* Price section */
+        .price-section { margin-top:8px; }
+        .price-input-row { display:flex; align-items:center; gap:8px; background:#fefce8; border:1.5px solid #fde68a; border-radius:10px; padding:10px 12px; }
+        .price-input-lbl { font-size:12px; font-weight:700; color:#92400e; white-space:nowrap; }
+        .price-result-box { background:#fef3c7; border:1.5px solid #f59e0b; border-radius:10px; padding:12px; text-align:center; margin-top:6px; }
+        .price-result-val { font-size:24px; font-weight:900; color:#b45309; }
+        .price-per-item { font-size:11px; color:#b45309; font-weight:600; margin-top:2px; }
+        .total-price-row { font-size:15px; opacity:0.9; margin-top:8px; font-weight:700; }
+
+        /* Pipe mode toggle */
+        .mode-toggle { display: flex; gap: 7px; margin-bottom: 12px; }
+        .mode-btn {
+            flex: 1; padding: 9px 6px; border: 1.5px solid var(--border);
+            border-radius: 9px; background: white; font-size: 13px;
+            font-weight: 600; color: var(--text-secondary); cursor: pointer; text-align: center;
+        }
+        .mode-btn.active { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+
+        /* Standard info box */
+        .std-info-box {
+            background: #f0fdf4; border: 1.5px solid #86efac;
+            border-radius: 9px; padding: 11px 13px; margin-bottom: 11px;
+        }
+        .std-info-row {
+            display: flex; justify-content: space-between;
+            align-items: center; font-size: 13px; margin-bottom: 3px;
+        }
+        .std-info-row:last-child { margin-bottom: 0; }
+        .std-info-label { color: var(--text-secondary); font-weight: 500; }
+        .std-info-val { font-weight: 700; color: #15803d; font-size: 15px; }
+        .std-tag {
+            display: inline-block; background: #dcfce7; color: #15803d;
+            border-radius: 5px; padding: 1px 7px; font-size: 11px; font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>⚙️ คำนวณน้ำหนักสแตนเลส</h1>
+    <p>หน่วยนำเข้า: มิลลิเมตร (mm) &nbsp;|&nbsp; ผลลัพธ์: กิโลกรัม (kg)</p>
+</header>
+
+<div class="container">
+
+    <!-- === CALCULATOR CARD === -->
+    <div class="card">
+        <div class="card-title">🔩 ตั้งค่าการคำนวณ</div>
+
+        <!-- Grade -->
+        <div class="form-group">
+            <label>เกรดสแตนเลส</label>
+            <div class="grade-row">
+                <button class="grade-btn active" id="g304" onclick="setGrade('304')">
+                    SS304 <span class="sub">7.93 g/cm³</span>
+                </button>
+                <button class="grade-btn" id="g316" onclick="setGrade('316')">
+                    SS316 <span class="sub">7.98 g/cm³</span>
+                </button>
+                <button class="grade-btn" id="g201" onclick="setGrade('201')">
+                    SS201 <span class="sub">7.75 g/cm³</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Shape -->
+        <div class="form-group">
+            <label>รูปแบบวัสดุ</label>
+            <div class="shape-grid">
+                <div class="shape-btn active" id="s_round_bar"    onclick="setShape('round_bar')"><span class="icon">⬤</span>เพลากลม</div>
+                <div class="shape-btn"        id="s_pipe"         onclick="setShape('pipe')"><span class="icon">◎</span>ท่อกลม</div>
+                <div class="shape-btn"        id="s_sheet"        onclick="setShape('sheet')"><span class="icon">▬</span>แผ่น</div>
+                <div class="shape-btn"        id="s_square_tube"  onclick="setShape('square_tube')"><span class="icon">▣</span>ท่อสี่เหลี่ยม</div>
+                <div class="shape-btn"        id="s_angle"        onclick="setShape('angle')"><span class="icon">∟</span>ฉาก</div>
+                <div class="shape-btn"        id="s_square_bar"   onclick="setShape('square_bar')"><span class="icon">■</span>เพลาสี่เหลี่ยม</div>
+                <div class="shape-btn"        id="s_hex_bar"      onclick="setShape('hex_bar')"><span class="icon">⬡</span>เพลาหกเหลี่ยม</div>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Shape diagram -->
+        <div class="diagram-box" id="diagram-area"></div>
+
+        <!-- Dynamic inputs -->
+        <div id="input-area"></div>
+
+        <!-- Quantity -->
+        <div class="form-group">
+            <label>จำนวนชิ้น</label>
+            <div class="input-wrap">
+                <input type="number" id="qty" value="1" min="1" step="1" oninput="calc()">
+                <span class="input-unit">ชิ้น</span>
+            </div>
+        </div>
+
+        <!-- Result -->
+        <div class="result-box">
+            <div class="result-label">น้ำหนักรวม (ทุกชิ้น)</div>
+            <div class="result-val" id="res-val">–</div>
+            <div class="result-sub" id="res-sub"></div>
+        </div>
+
+        <!-- Price calculator -->
+        <div class="price-section">
+            <div class="price-input-row">
+                <span class="price-input-lbl">💰 ราคา/กก.</span>
+                <div class="input-wrap" style="flex:1">
+                    <input type="number" id="price-per-kg" min="0" step="1" placeholder="0" oninput="calc()">
+                    <span class="input-unit">฿</span>
+                </div>
+            </div>
+            <div class="price-result-box" id="price-result-box" style="display:none">
+                <div style="font-size:11px;color:#92400e;margin-bottom:2px">ราคารวม (ทุกชิ้น)</div>
+                <div class="price-result-val" id="price-result-val">฿0.00</div>
+            </div>
+        </div>
+
+        <button class="btn btn-success" onclick="addItem()">＋ เพิ่มในรายการ</button>
+    </div>
+
+    <!-- === ITEM LIST === -->
+    <div id="list-section" style="display:none">
+        <div class="section-header">
+            <div class="section-title">รายการทั้งหมด</div>
+            <span class="badge" id="badge">0</span>
+        </div>
+        <div id="items-el"></div>
+        <div class="total-card">
+            <div class="total-label">น้ำหนักรวมทั้งหมด</div>
+            <div class="total-val" id="total-val">0.000</div>
+            <div class="total-unit">กิโลกรัม</div>
+            <div class="total-meta" id="total-meta"></div>
+            <div class="total-price-row" id="total-price-row" style="display:none"></div>
+        </div>
+        <button class="btn-danger-soft" onclick="clearAll()">🗑 ล้างรายการทั้งหมด</button>
+    </div>
+
+    <!-- === EMPTY STATE === -->
+    <div id="empty-el">
+        <div class="empty-card">
+            <div class="empty-icon">📋</div>
+            <div class="empty-text">
+                กดปุ่ม <strong>"เพิ่มในรายการ"</strong> เพื่อสะสมหลายรายการ<br>
+                แล้วดูน้ำหนักรวมทั้งหมดได้ด้านล่าง
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const DENSITY = { '304': 7.93, '316': 7.98, '201': 7.75 };
+
+// แปลง fraction inch string → decimal inch
+// รับ: "1/2", "1-1/4", "1 3/4", "2", "2.5", "1-3/8"
+function parseInch(str) {
+    if (str === null || str === undefined) return NaN;
+    str = String(str).trim().replace(/"+$/, '');
+    if (str === '') return NaN;
+    // ทศนิยมหรือเลขเต็ม: "2", "1.5"
+    if (/^[\d.]+$/.test(str)) return parseFloat(str);
+    // เศษส่วนล้วน: "1/2", "3/8"
+    const fracOnly = str.match(/^(\d+)\/(\d+)$/);
+    if (fracOnly) return parseInt(fracOnly[1]) / parseInt(fracOnly[2]);
+    // mixed number: "1-1/4", "1 1/4"
+    const mixed = str.match(/^(\d+)[- ](\d+)\/(\d+)$/);
+    if (mixed) return parseInt(mixed[1]) + parseInt(mixed[2]) / parseInt(mixed[3]);
+    return NaN;
+}
+
+const DIM_COLOR = '#e11d48';
+const FILL = '#bfdbfe';
+const STROKE = '#1d4ed8';
+const FONT = 'font-family="system-ui,-apple-system,sans-serif"';
+
+function svgWrap(content) {
+    return `<svg viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="ah" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><polygon points="0,0.5 6,3.5 0,6.5" fill="${DIM_COLOR}"/></marker>
+      <marker id="at" markerWidth="7" markerHeight="7" refX="1" refY="3.5" orient="auto"><polygon points="7,0.5 1,3.5 7,6.5" fill="${DIM_COLOR}"/></marker>
+    </defs>
+    <rect width="300" height="170" fill="#f0f9ff"/>
+    ${content}
+    </svg>`;
+}
+
+function dimLine(x1,y1,x2,y2,label,lx,ly,anchor='middle') {
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${DIM_COLOR}" stroke-width="1.5" marker-end="url(#ah)" marker-start="url(#at)"/>
+    <text x="${lx}" y="${ly}" text-anchor="${anchor}" font-size="13" fill="${DIM_COLOR}" font-weight="700" ${FONT}>${label}</text>`;
+}
+
+function ext(x1,y1,x2,y2) {
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${DIM_COLOR}" stroke-width="1" stroke-dasharray="3,2"/>`;
+}
+
+function panelLabels(leftLabel='หน้าตัด', rightLabel='มุมมองข้าง') {
+    return `<line x1="150" y1="8" x2="150" y2="162" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="74" y="16" text-anchor="middle" font-size="11" fill="#64748b" ${FONT}>${leftLabel}</text>
+    <text x="225" y="16" text-anchor="middle" font-size="11" fill="#64748b" ${FONT}>${rightLabel}</text>`;
+}
+
+// Side view rectangle: x=163,y=55 w=122 h=70
+function sideRect(labelH, labelHVal) {
+    return `<rect x="163" y="55" width="122" height="70" rx="2" fill="${FILL}" stroke="${STROKE}" stroke-width="2.5"/>
+    ${ext(163,127,163,143)} ${ext(285,127,285,143)}
+    ${dimLine(163,140,285,140,'L',224,157)}
+    ${ext(151,55,161,55)} ${ext(151,125,161,125)}
+    ${dimLine(153,55,153,125,labelHVal||labelH,143,94)}`;
+}
+
+const DIAGRAMS = {
+    round_bar: svgWrap(`
+        ${panelLabels()}
+        <circle cx="74" cy="92" r="52" fill="${FILL}" stroke="${STROKE}" stroke-width="2.5"/>
+        <line x1="74" y1="40" x2="74" y2="144" stroke="#94a3b8" stroke-width="0.7" stroke-dasharray="5,3"/>
+        <line x1="22" y1="92" x2="126" y2="92" stroke="#94a3b8" stroke-width="0.7" stroke-dasharray="5,3"/>
+        ${ext(22,84,22,92)} ${ext(126,84,126,92)}
+        ${dimLine(22,82,126,82,'D',74,76)}
+        ${sideRect('D')}
+    `),
+
+    pipe: svgWrap(`
+        ${panelLabels()}
+        <circle cx="74" cy="92" r="52" fill="${FILL}" stroke="${STROKE}" stroke-width="2.5"/>
+        <circle cx="74" cy="92" r="36" fill="#f0f9ff" stroke="${STROKE}" stroke-width="2"/>
+        ${ext(22,82,22,92)} ${ext(126,82,126,92)}
+        ${dimLine(22,80,126,80,'D',74,74)}
+        ${ext(74,52,100,52)} ${ext(74,56,100,56)}
+        ${dimLine(76,54,98,54,'t',108,52,'start')}
+        <text x="108" y="52" font-size="11" fill="${DIM_COLOR}" font-weight="700" ${FONT}> (ความหนา)</text>
+        ${sideRect('D')}
+        <rect x="163" y="80" width="122" height="20" rx="0" fill="#f0f9ff" stroke="${STROKE}" stroke-width="1.5" stroke-dasharray="4,2"/>
+    `),
+
+    sheet: svgWrap(`
+        <text x="150" y="16" text-anchor="middle" font-size="11" fill="#64748b" ${FONT}>มุมมองสามมิติ</text>
+        <polygon points="45,115 215,115 215,140 45,140" fill="${FILL}" stroke="${STROKE}" stroke-width="2"/>
+        <polygon points="45,75 215,75 215,115 45,115" fill="#93c5fd" stroke="${STROKE}" stroke-width="2"/>
+        <polygon points="215,75 255,45 255,70 215,115" fill="#60a5fa" stroke="${STROKE}" stroke-width="2"/>
+        <polygon points="45,75 85,45 255,45 215,75" fill="#bfdbfe" stroke="${STROKE}" stroke-width="2"/>
+        <line x1="85" y1="45" x2="85" y2="70" stroke="${STROKE}" stroke-width="2"/>
+        ${ext(45,148,45,155)} ${ext(215,148,215,155)}
+        ${dimLine(45,153,215,153,'W',130,166)}
+        ${ext(215,113,268,113)} ${ext(255,43,268,43)}
+        ${dimLine(265,113,265,45,'L',278,83)}
+        ${ext(215,75,228,68)} ${ext(215,115,228,108)}
+        ${dimLine(226,70,226,110,'T',238,94)}
+    `),
+
+    square_tube: svgWrap(`
+        ${panelLabels()}
+        <rect x="24" y="38" width="100" height="104" rx="2" fill="${FILL}" stroke="${STROKE}" stroke-width="2.5"/>
+        <rect x="40" y="54" width="68" height="72" rx="1" fill="#f0f9ff" stroke="${STROKE}" stroke-width="2"/>
+        ${ext(24,28,24,36)} ${ext(124,28,124,36)}
+        ${dimLine(24,30,124,30,'W',74,24)}
+        ${ext(14,38,22,38)} ${ext(14,142,22,142)}
+        ${dimLine(16,38,16,142,'H',8,95,'middle')}
+        ${dimLine(24,108,40,108,'t',32,122)}
+        <text x="32" y="133" text-anchor="middle" font-size="9" fill="${DIM_COLOR}" ${FONT}>(ผนัง)</text>
+        <text x="74" y="96" text-anchor="middle" font-size="10" fill="#94a3b8" ${FONT}>ช่องกลวง</text>
+        ${sideRect('H')}
+    `),
+
+    angle: svgWrap(`
+        ${panelLabels()}
+        <polygon points="28,38 50,38 50,112 120,112 120,132 28,132" fill="${FILL}" stroke="${STROKE}" stroke-width="2.5" stroke-linejoin="round"/>
+        ${ext(14,38,26,38)} ${ext(14,132,26,132)}
+        ${dimLine(16,38,16,132,'A',8,90,'middle')}
+        ${ext(28,142,28,134)} ${ext(120,142,120,134)}
+        ${dimLine(28,144,120,144,'B',74,158)}
+        ${ext(50,28,50,36)} ${ext(28,28,28,36)}
+        ${dimLine(28,30,50,30,'T',39,24)}
+        <line x1="50" y1="112" x2="120" y2="112" stroke="#94a3b8" stroke-width="0.8" stroke-dasharray="4,3"/>
+        <text x="85" y="126" text-anchor="middle" font-size="10" fill="#64748b" ${FONT}>ขา B</text>
+        <text x="39" y="80" text-anchor="middle" font-size="10" fill="#64748b" ${FONT}>ขา A</text>
+        ${sideRect('A')}
+    `),
+
+    square_bar: svgWrap(`
+        ${panelLabels()}
+        <rect x="24" y="42" width="100" height="96" rx="2" fill="${FILL}" stroke="${STROKE}" stroke-width="2.5"/>
+        ${ext(24,30,24,40)} ${ext(124,30,124,40)}
+        ${dimLine(24,32,124,32,'W',74,26)}
+        ${ext(14,42,22,42)} ${ext(14,138,22,138)}
+        ${dimLine(16,42,16,138,'H',8,95,'middle')}
+        ${sideRect('H')}
+    `),
+
+    hex_bar: svgWrap(`
+        ${panelLabels()}
+        <polygon points="74,42 114,65 114,111 74,134 34,111 34,65" fill="${FILL}" stroke="${STROKE}" stroke-width="2.5" stroke-linejoin="round"/>
+        <line x1="34" y1="88" x2="114" y2="88" stroke="#94a3b8" stroke-width="0.7" stroke-dasharray="5,3"/>
+        ${ext(34,78,34,86)} ${ext(114,78,114,86)}
+        ${dimLine(34,80,114,80,'AF',74,74)}
+        <text x="74" y="163" text-anchor="middle" font-size="10" fill="#64748b" ${FONT}>(ระยะเหลี่ยมตรงข้าม)</text>
+        ${sideRect('AF')}
+    `)
+};
+
+const SHAPES = {
+    round_bar: {
+        name: 'เพลากลม', icon: '⬤',
+        fields: [
+            { id:'D', label:'เส้นผ่านศูนย์กลาง (D)', unit:'mm' },
+            { id:'L', label:'ความยาว (L)', unit:'mm' }
+        ],
+        vol: v => Math.PI / 4 * v.D * v.D * v.L,
+        detail: v => `Ø${v.D} × L${v.L} mm`
+    },
+    pipe: {
+        name: 'ท่อกลม', icon: '◎',
+        fields: [
+            { id:'D', label:'เส้นผ่านศูนย์กลางนอก (D)', unit:'mm' },
+            { id:'t', label:'ความหนาผนัง (t)', unit:'mm' },
+            { id:'L', label:'ความยาว (L)', unit:'mm' }
+        ],
+        vol: v => Math.PI / 4 * (v.D * v.D - (v.D - 2*v.t) * (v.D - 2*v.t)) * v.L,
+        detail: v => `Ø${v.D} × t${v.t} × L${v.L} mm`
+    },
+    sheet: {
+        name: 'แผ่น', icon: '▬',
+        fields: [
+            { id:'W', label:'กว้าง (W)', unit:'mm' },
+            { id:'L', label:'ยาว (L)', unit:'mm' },
+            { id:'T', label:'หนา (T)', unit:'mm' }
+        ],
+        vol: v => v.W * v.L * v.T,
+        detail: v => `${v.W} × ${v.L} × T${v.T} mm`
+    },
+    square_tube: {
+        name: 'ท่อสี่เหลี่ยม', icon: '▣',
+        fields: [
+            { id:'W', label:'กว้าง (W)', unit:'mm' },
+            { id:'H', label:'สูง (H)', unit:'mm' },
+            { id:'t', label:'ความหนาผนัง (t)', unit:'mm' },
+            { id:'L', label:'ความยาว (L)', unit:'mm' }
+        ],
+        vol: v => (v.W*v.H - (v.W-2*v.t)*(v.H-2*v.t)) * v.L,
+        detail: v => `${v.W}×${v.H} t${v.t} × L${v.L} mm`
+    },
+    angle: {
+        name: 'ฉาก', icon: '∟',
+        fields: [
+            { id:'A', label:'ขา A', unit:'mm' },
+            { id:'B', label:'ขา B', unit:'mm' },
+            { id:'T', label:'ความหนา (T)', unit:'mm' },
+            { id:'L', label:'ความยาว (L)', unit:'mm' }
+        ],
+        vol: v => (v.A + v.B - v.T) * v.T * v.L,
+        detail: v => `${v.A}×${v.B}×T${v.T} × L${v.L} mm`
+    },
+    square_bar: {
+        name: 'เพลาสี่เหลี่ยม', icon: '■',
+        fields: [
+            { id:'W', label:'กว้าง (W)', unit:'mm' },
+            { id:'H', label:'สูง (H)', unit:'mm' },
+            { id:'L', label:'ความยาว (L)', unit:'mm' }
+        ],
+        vol: v => v.W * v.H * v.L,
+        detail: v => `${v.W}×${v.H} × L${v.L} mm`
+    },
+    hex_bar: {
+        name: 'เพลาหกเหลี่ยม', icon: '⬡',
+        fields: [
+            { id:'AF', label:'ระยะเหลี่ยม across-flats (AF)', unit:'mm' },
+            { id:'L',  label:'ความยาว (L)', unit:'mm' }
+        ],
+        vol: v => (Math.sqrt(3) / 2) * v.AF * v.AF * v.L,
+        detail: v => `AF${v.AF} × L${v.L} mm`
+    }
+};
+
+// ลำดับ SCH สำหรับ dropdown (บางสุด → หนาสุด)
+const SCH_ORDER = ['5S','SCH10','SCH20','SCH30','STD','SCH40','SCH60','XS','SCH80','SCH100','SCH120','SCH140','SCH160'];
+
+const SCH_LABEL = {
+    '5S':    'SCH 5S (สแตนเลสบางพิเศษ)',
+    'SCH10': 'SCH 10',
+    'SCH20': 'SCH 20',
+    'SCH30': 'SCH 30',
+    'STD':   'STD (Standard)',
+    'SCH40': 'SCH 40',
+    'SCH60': 'SCH 60',
+    'XS':    'XS (Extra Strong)',
+    'SCH80': 'SCH 80',
+    'SCH100':'SCH 100',
+    'SCH120':'SCH 120',
+    'SCH140':'SCH 140',
+    'SCH160':'SCH 160 (หนาพิเศษ)',
+};
+
+// ความหนาผนังท่อ (mm) — อ้างอิงตารางมาตรฐาน ครบทุก SCH ที่มีในตาราง
+const PIPE_STD = [
+    { nps:'1/2"',   label:'1/2"  (OD 21.34)', od:21.34, sch:{
+        '5S':1.65, 'SCH10':2.11, 'SCH30':2.41, 'STD':2.77, 'SCH40':2.77,
+        'XS':3.73, 'SCH80':3.73, 'SCH140':4.78, 'SCH160':7.47 }},
+    { nps:'3/4"',   label:'3/4"  (OD 26.67)', od:26.67, sch:{
+        '5S':1.65, 'SCH10':2.11, 'SCH30':2.41, 'STD':2.87, 'SCH40':2.87,
+        'XS':3.91, 'SCH80':3.91, 'SCH140':5.56, 'SCH160':7.82 }},
+    { nps:'1"',     label:'1"    (OD 33.40)', od:33.40, sch:{
+        '5S':1.65, 'SCH10':2.77, 'SCH30':2.90, 'STD':3.38, 'SCH40':3.38,
+        'XS':4.55, 'SCH80':4.55, 'SCH140':6.35, 'SCH160':9.09 }},
+    { nps:'1-1/4"', label:'1¼"  (OD 42.16)', od:42.16, sch:{
+        '5S':1.65, 'SCH10':2.77, 'SCH30':2.97, 'STD':3.56, 'SCH40':3.56,
+        'XS':4.85, 'SCH80':4.85, 'SCH140':6.35, 'SCH160':9.70 }},
+    { nps:'1-1/2"', label:'1½"  (OD 48.26)', od:48.26, sch:{
+        '5S':1.65, 'SCH10':2.77, 'SCH30':3.18, 'STD':3.68, 'SCH40':3.68,
+        'XS':5.08, 'SCH80':5.08, 'SCH140':7.14, 'SCH160':10.15 }},
+    { nps:'2"',     label:'2"    (OD 60.33)', od:60.33, sch:{
+        '5S':1.65, 'SCH10':2.77, 'SCH30':3.18, 'STD':3.91, 'SCH40':3.91,
+        'XS':5.54, 'SCH80':5.54, 'SCH140':8.74, 'SCH160':11.07 }},
+    { nps:'2-1/2"', label:'2½"  (OD 73.03)', od:73.03, sch:{
+        '5S':2.11, 'SCH10':3.05, 'SCH30':4.78, 'STD':5.16, 'SCH40':5.16,
+        'XS':7.01, 'SCH80':7.01, 'SCH140':9.53, 'SCH160':14.02 }},
+    { nps:'3"',     label:'3"    (OD 88.90)', od:88.90, sch:{
+        '5S':2.11, 'SCH10':3.05, 'SCH30':4.78, 'STD':5.49, 'SCH40':5.49,
+        'XS':7.62, 'SCH80':7.62, 'SCH140':11.13, 'SCH160':15.25 }},
+    { nps:'3-1/2"', label:'3½"  (OD 101.60)', od:101.60, sch:{
+        '5S':2.11, 'SCH10':3.05, 'SCH30':4.78, 'STD':5.74, 'SCH40':5.74,
+        'XS':8.08, 'SCH80':8.08 }},
+    { nps:'4"',     label:'4"    (OD 114.30)', od:114.30, sch:{
+        '5S':2.11, 'SCH10':3.05, 'SCH30':4.78, 'STD':6.02, 'SCH40':6.02,
+        'XS':8.56, 'SCH80':8.56, 'SCH120':11.13, 'SCH140':13.49, 'SCH160':17.12 }},
+    { nps:'5"',     label:'5"    (OD 141.30)', od:141.30, sch:{
+        '5S':2.77, 'SCH10':3.40, 'STD':6.55, 'SCH40':6.55,
+        'XS':9.53, 'SCH80':9.53, 'SCH120':12.70, 'SCH140':15.88, 'SCH160':19.05 }},
+    { nps:'6"',     label:'6"    (OD 168.28)', od:168.28, sch:{
+        '5S':2.77, 'SCH10':3.40, 'STD':7.11, 'SCH40':7.11,
+        'XS':10.97, 'SCH80':10.97, 'SCH120':14.27, 'SCH140':18.26, 'SCH160':21.95 }},
+    { nps:'8"',     label:'8"    (OD 219.08)', od:219.08, sch:{
+        '5S':2.77, 'SCH10':3.76, 'SCH20':6.35, 'SCH30':7.04, 'STD':8.18, 'SCH40':8.18,
+        'SCH60':10.31, 'XS':12.70, 'SCH80':12.70, 'SCH100':15.09,
+        'SCH120':18.26, 'SCH140':20.62, 'SCH160':23.01 }},
+    { nps:'10"',    label:'10"   (OD 273.05)', od:273.05, sch:{
+        '5S':3.40, 'SCH10':4.19, 'SCH20':6.35, 'SCH30':7.80, 'STD':9.27, 'SCH40':9.27,
+        'SCH60':12.70, 'XS':12.70, 'SCH80':12.70, 'SCH100':15.09,
+        'SCH120':18.26, 'SCH140':21.44, 'SCH160':25.40 }},
+    { nps:'12"',    label:'12"   (OD 323.85)', od:323.85, sch:{
+        '5S':3.96, 'SCH10':4.57, 'SCH20':6.35, 'SCH30':8.38, 'STD':9.53, 'SCH40':10.31,
+        'SCH60':14.27, 'XS':12.70, 'SCH80':17.48, 'SCH100':21.44,
+        'SCH120':25.40, 'SCH140':28.58, 'SCH160':33.32 }},
+];
+
+let grade = '304';
+let shape = 'round_bar';
+let pipeMode = 'manual'; // 'manual' | 'standard'
+let fieldUnits = {};     // { fieldId: 'mm' | 'inch' }
+let items = [];
+
+// คีย์สำหรับเก็บรายการใน localStorage
+const STORAGE_KEY = 'stainless-weight-items-v1';
+
+// บันทึกรายการลงเครื่อง (ถ้าพื้นที่เต็ม/ถูกบล็อก ให้ข้ามเงียบๆ)
+function saveItems() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    } catch (e) {
+        console.warn('บันทึกรายการไม่สำเร็จ', e);
+    }
+}
+
+// โหลดรายการจากเครื่อง พร้อมตรวจรูปแบบ ทิ้งรายการที่ข้อมูลไม่ครบ/ผิดชนิด
+function loadItems() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const data = JSON.parse(raw);
+        if (!Array.isArray(data)) return [];
+        const isNum = v => typeof v === 'number' && isFinite(v);
+        const isStr = v => typeof v === 'string';
+        return data.filter(i => i && typeof i === 'object' &&
+            isNum(i.wTot) && isNum(i.wPer) && isNum(i.qty) &&
+            isNum(i.pTot) && isNum(i.ppkg) &&
+            isStr(i.name) && isStr(i.icon) && isStr(i.grade) && isStr(i.detail));
+    } catch (e) {
+        console.warn('โหลดรายการไม่สำเร็จ', e);
+        return [];
+    }
+}
+
+function getFieldUnit(fid) {
+    return fieldUnits[fid] || 'mm';
+}
+
+function toggleFieldUnit(fid) {
+    fieldUnits[fid] = (fieldUnits[fid] === 'inch') ? 'mm' : 'inch';
+    const u   = fieldUnits[fid];
+    const btn = document.getElementById('ub_' + fid);
+    if (btn) {
+        btn.textContent = u === 'inch' ? 'in' : 'มม.';
+        btn.classList.toggle('inch', u === 'inch');
+    }
+    const inp = document.getElementById('f_' + fid);
+    if (inp) {
+        inp.value = '';
+        if (u === 'inch') {
+            inp.setAttribute('type', 'text');
+            inp.setAttribute('placeholder', '1/2, 1-1/4, 2…');
+            inp.removeAttribute('step');
+            inp.removeAttribute('min');
+            inp.classList.add('inch-input');
+        } else {
+            inp.setAttribute('type', 'number');
+            inp.setAttribute('step', '0.01');
+            inp.setAttribute('min', '0');
+            inp.setAttribute('placeholder', '0');
+            inp.classList.remove('inch-input');
+        }
+    }
+    updateHints();
+    calc();
+}
+
+function updateHints() {
+    const fieldsToCheck = (shape === 'pipe' && pipeMode === 'standard')
+        ? [{ id: 'L' }]
+        : SHAPES[shape].fields;
+    fieldsToCheck.forEach(f => {
+        const el  = document.getElementById('f_' + f.id);
+        const hEl = document.getElementById('hint_' + f.id);
+        if (!el || !hEl) return;
+        if (getFieldUnit(f.id) === 'inch') {
+            const val = parseInch(el.value);
+            hEl.textContent = (val > 0 && !isNaN(val)) ? `= ${(val * 25.4).toFixed(3)} mm` : '';
+        } else {
+            hEl.textContent = '';
+        }
+    });
+}
+
+function setGrade(g) {
+    grade = g;
+    ['304','316','201'].forEach(x => document.getElementById('g'+x).classList.toggle('active', x===g));
+    calc();
+}
+
+function setShape(s) {
+    shape = s;
+    Object.keys(SHAPES).forEach(k => document.getElementById('s_'+k).classList.toggle('active', k===s));
+    renderInputs();
+}
+
+function renderInputs() {
+    document.getElementById('diagram-area').innerHTML = DIAGRAMS[shape] || '';
+    const area = document.getElementById('input-area');
+
+    if (shape === 'pipe') {
+        renderPipeInputs(area);
+        calc();
+        return;
+    }
+
+    const fields = SHAPES[shape].fields;
+    let html = '';
+
+    const wrap = f => {
+        const u      = getFieldUnit(f.id);
+        const isInch = u === 'inch';
+        const inputAttr = isInch
+            ? `type="text" placeholder="1/2, 1-1/4, 2…"`
+            : `type="number" min="0" step="0.01" placeholder="0"`;
+        return `<div class="form-group">
+        <label>${f.label}</label>
+        <div class="input-wrap">
+            <input ${inputAttr} id="f_${f.id}" oninput="calc()"${isInch?' class="inch-input"':''}>
+            <button class="field-unit-btn${isInch?' inch':''}" id="ub_${f.id}" onclick="toggleFieldUnit('${f.id}')">${isInch?'in':'มม.'}</button>
+        </div>
+        <div class="conv-hint" id="hint_${f.id}"></div>
+    </div>`;
+    };
+
+    if (fields.length === 2) {
+        html = `<div class="row-2">${wrap(fields[0])}${wrap(fields[1])}</div>`;
+    } else if (fields.length === 3) {
+        html = `<div class="row-2">${wrap(fields[0])}${wrap(fields[1])}</div>${wrap(fields[2])}`;
+    } else {
+        html = `<div class="row-2">${wrap(fields[0])}${wrap(fields[1])}</div>
+                <div class="row-2">${wrap(fields[2])}${wrap(fields[3])}</div>`;
+    }
+
+    area.innerHTML = html;
+    calc();
+}
+
+function renderPipeInputs(area) {
+    const npsOpts = PIPE_STD.map((p,i) =>
+        `<option value="${i}">${p.label}</option>`).join('');
+
+    const manualActive  = pipeMode === 'manual'   ? 'active' : '';
+    const stdActive     = pipeMode === 'standard' ? 'active' : '';
+
+    const pipeField = (fid, lbl) => {
+        const u      = getFieldUnit(fid);
+        const isInch = u === 'inch';
+        const inputAttr = isInch
+            ? `type="text" placeholder="1/2, 1-1/4, 2…"`
+            : `type="number" min="0" step="0.01" placeholder="0"`;
+        return `<div class="form-group"><label>${lbl}</label>
+            <div class="input-wrap">
+                <input ${inputAttr} id="f_${fid}" oninput="calc()"${isInch?' class="inch-input"':''}>
+                <button class="field-unit-btn${isInch?' inch':''}" id="ub_${fid}" onclick="toggleFieldUnit('${fid}')">${isInch?'in':'มม.'}</button>
+            </div>
+            <div class="conv-hint" id="hint_${fid}"></div>
+        </div>`;
+    };
+
+    if (pipeMode === 'manual') {
+        area.innerHTML = `
+        <div class="mode-toggle">
+            <button class="mode-btn ${manualActive}" onclick="setPipeMode('manual')">✏️ กรอกเอง</button>
+            <button class="mode-btn ${stdActive}"    onclick="setPipeMode('standard')">📋 มาตรฐาน SCH</button>
+        </div>
+        <div class="row-2">
+            ${pipeField('D','เส้นผ่านศูนย์กลางนอก (D)')}
+            ${pipeField('t','ความหนาผนัง (t)')}
+        </div>
+        ${pipeField('L','ความยาว (L)')}`;
+
+    } else {
+        const firstPipe = PIPE_STD[0];
+        const schOpts   = SCH_ORDER.filter(s => firstPipe.sch[s] !== undefined)
+            .map(s => `<option value="${s}">${SCH_LABEL[s]||s}</option>`).join('');
+
+        area.innerHTML = `
+        <div class="mode-toggle">
+            <button class="mode-btn ${manualActive}" onclick="setPipeMode('manual')">✏️ กรอกเอง</button>
+            <button class="mode-btn ${stdActive}"    onclick="setPipeMode('standard')">📋 มาตรฐาน SCH</button>
+        </div>
+        <div class="row-2">
+            <div class="form-group"><label>ขนาดท่อ (NPS)</label>
+                <select id="std_nps" onchange="onStdChange()" style="width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:14px;background:white;-webkit-appearance:none">
+                    ${npsOpts}
+                </select>
+            </div>
+            <div class="form-group"><label>ตารางความหนา (SCH)</label>
+                <select id="std_sch" onchange="onStdChange()" style="width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:14px;background:white;-webkit-appearance:none">
+                    ${schOpts}
+                </select>
+            </div>
+        </div>
+        <div class="std-info-box" id="std-info"></div>
+        ${pipeField('L','ความยาว (L)')}`;
+
+
+        onStdChange();
+    }
+}
+
+function setPipeMode(m) {
+    pipeMode = m;
+    renderPipeInputs(document.getElementById('input-area'));
+    calc();
+}
+
+function onStdChange() {
+    const idx  = parseInt(document.getElementById('std_nps').value);
+    const sch  = document.getElementById('std_sch').value;
+    const pipe = PIPE_STD[idx];
+
+    // rebuild SCH options sorted by SCH_ORDER, only those available for this NPS
+    const schSel = document.getElementById('std_sch');
+    const curSch = schSel.value;
+    const ordered = SCH_ORDER.filter(s => pipe.sch[s] !== undefined);
+    const selected = ordered.includes(curSch) ? curSch : ordered[1] || ordered[0];
+    schSel.innerHTML = ordered.map(s =>
+        `<option value="${s}" ${s===selected?'selected':''}>${SCH_LABEL[s]||s}</option>`
+    ).join('');
+
+    const t  = pipe.sch[selected];
+    const od = pipe.od;
+    const id = od - 2 * t;
+
+    document.getElementById('std-info').innerHTML = `
+        <div class="std-info-row">
+            <span class="std-info-label">เส้นผ่านศูนย์กลางนอก (OD)</span>
+            <span class="std-info-val">${od.toFixed(2)} <small style="font-weight:400;font-size:12px">mm</small></span>
+        </div>
+        <div class="std-info-row">
+            <span class="std-info-label">ความหนาผนัง (t)</span>
+            <span class="std-info-val">${t.toFixed(2)} <small style="font-weight:400;font-size:12px">mm</small></span>
+        </div>
+        <div class="std-info-row">
+            <span class="std-info-label">เส้นผ่านศูนย์กลางใน (ID)</span>
+            <span class="std-info-val">${id.toFixed(2)} <small style="font-weight:400;font-size:12px">mm</small></span>
+        </div>
+        <div style="margin-top:6px;font-size:11px;color:#15803d">
+            ตารางมาตรฐาน &nbsp;|&nbsp; <span class="std-tag">SS${grade}</span>
+        </div>`;
+    calc();
+}
+
+function getVals() {
+    // Standard pipe mode: D and t come from the table (always mm), only L is user-input
+    if (shape === 'pipe' && pipeMode === 'standard') {
+        const idxEl = document.getElementById('std_nps');
+        const schEl = document.getElementById('std_sch');
+        const lEl   = document.getElementById('f_L');
+        if (!idxEl || !schEl || !lEl) return { v:{}, ok:false };
+        const pipe = PIPE_STD[parseInt(idxEl.value)];
+        const t    = pipe.sch[schEl.value];
+        const D    = pipe.od;
+        const Lraw = getFieldUnit('L') === 'inch' ? parseInch(lEl.value) : parseFloat(lEl.value);
+        const L    = (getFieldUnit('L') === 'inch' && Lraw > 0 && !isNaN(Lraw)) ? Lraw * 25.4 : Lraw;
+        const ok   = D > 0 && t > 0 && L > 0 && !isNaN(L);
+        return { v:{ D, t, L, _nps: pipe.nps, _sch: schEl.value }, ok };
+    }
+
+    const fields = SHAPES[shape].fields;
+    const v = {};
+    let ok = true;
+    for (const f of fields) {
+        const el  = document.getElementById('f_' + f.id);
+        const raw = getFieldUnit(f.id) === 'inch'
+            ? parseInch(el ? el.value : '')
+            : parseFloat(el ? el.value : 0);
+        const n   = (getFieldUnit(f.id) === 'inch' && raw > 0 && !isNaN(raw)) ? raw * 25.4 : raw;
+        if (!n || n <= 0 || isNaN(n)) ok = false;
+        v[f.id] = (n && !isNaN(n)) ? n : 0;
+    }
+    return { v, ok };
+}
+
+function calc() {
+    updateHints();
+    const { v, ok } = getVals();
+    const qty      = Math.max(1, parseInt(document.getElementById('qty').value) || 1);
+    const resVal   = document.getElementById('res-val');
+    const resSub   = document.getElementById('res-sub');
+    const priceBox = document.getElementById('price-result-box');
+    const priceVal = document.getElementById('price-result-val');
+
+    if (!ok) {
+        resVal.textContent = '–';
+        resSub.textContent = '';
+        priceBox.style.display = 'none';
+        return;
+    }
+
+    const vol    = SHAPES[shape].vol(v);   // mm³
+    const dens   = DENSITY[grade];          // g/cm³
+    const wPer   = vol * dens / 1e6;       // kg per piece
+    const wTotal = wPer * qty;
+
+    resVal.textContent = fmt(wTotal) + ' kg';
+    resSub.textContent = qty > 1 ? `(${fmt(wPer)} kg/ชิ้น × ${qty} ชิ้น)` : '';
+
+    const ppkg = parseFloat(document.getElementById('price-per-kg').value);
+    if (ppkg > 0) {
+        const totalPrice = wTotal * ppkg;
+        priceVal.textContent = '฿' + totalPrice.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        priceBox.style.display = 'block';
+    } else {
+        priceBox.style.display = 'none';
+    }
+}
+
+function addItem() {
+    const { v, ok } = getVals();
+    if (!ok) { alert('กรุณากรอกขนาดให้ครบถ้วนก่อนเพิ่มรายการ'); return; }
+
+    const qty  = Math.max(1, parseInt(document.getElementById('qty').value) || 1);
+    const vol  = SHAPES[shape].vol(v);
+    const dens = DENSITY[grade];
+    const wPer = vol * dens / 1e6;
+    const wTot = wPer * qty;
+    const ppkg = parseFloat(document.getElementById('price-per-kg').value) || 0;
+    const pTot = ppkg > 0 ? wTot * ppkg : 0;
+
+    let detail = SHAPES[shape].detail(v);
+    if (shape === 'pipe' && pipeMode === 'standard' && v._nps) {
+        detail = `NPS ${v._nps} ${SCH_LABEL[v._sch]||v._sch} | Ø${v.D}×t${v.t} × L${v.L} mm`;
+    }
+
+    items.push({
+        id: Date.now(),
+        name: SHAPES[shape].name,
+        icon: SHAPES[shape].icon,
+        grade,
+        detail,
+        qty,
+        wPer,
+        wTot,
+        ppkg,
+        pTot
+    });
+
+    saveItems();
+    renderList();
+}
+
+function removeItem(id) {
+    items = items.filter(i => i.id !== id);
+    saveItems();
+    renderList();
+}
+
+function clearAll() {
+    if (confirm('ต้องการล้างรายการทั้งหมดใช่ไหม?')) {
+        items = [];
+        saveItems();
+        renderList();
+    }
+}
+
+function renderList() {
+    const listSec  = document.getElementById('list-section');
+    const emptyEl  = document.getElementById('empty-el');
+    const itemsEl  = document.getElementById('items-el');
+
+    if (items.length === 0) {
+        listSec.style.display = 'none';
+        emptyEl.style.display = 'block';
+        return;
+    }
+
+    listSec.style.display = 'block';
+    emptyEl.style.display = 'none';
+    document.getElementById('badge').textContent = items.length;
+
+    itemsEl.innerHTML = items.map(it => `
+        <div class="item-card">
+            <div class="item-icon">${it.icon}</div>
+            <div class="item-info">
+                <div class="item-name">SS${it.grade} ${it.name}</div>
+                <div class="item-detail">${it.detail}</div>
+                <div class="item-detail">${it.qty} ชิ้น × ${fmt(it.wPer)} kg</div>
+                ${it.ppkg > 0 ? `<div class="price-per-item">💰 ฿${it.ppkg.toLocaleString('th-TH')}/กก. → ฿${it.pTot.toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2})}</div>` : ''}
+            </div>
+            <div class="item-right">
+                <div class="item-weight">${fmt(it.wTot)}<span class="item-weight-unit"> kg</span></div>
+                <button class="del-btn" onclick="removeItem(${it.id})">ลบ</button>
+            </div>
+        </div>
+    `).join('');
+
+    const totalW     = items.reduce((s, i) => s + i.wTot, 0);
+    const totalPcs   = items.reduce((s, i) => s + i.qty,  0);
+    const totalPrice = items.reduce((s, i) => s + i.pTot, 0);
+    const hasPrices  = items.some(i => i.ppkg > 0);
+
+    document.getElementById('total-val').textContent  = fmt(totalW);
+    document.getElementById('total-meta').textContent = `${items.length} รายการ | รวม ${totalPcs} ชิ้น`;
+
+    const totalPriceEl = document.getElementById('total-price-row');
+    if (hasPrices) {
+        totalPriceEl.textContent  = `💰 ราคารวมทั้งหมด: ฿${totalPrice.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        totalPriceEl.style.display = '';
+    } else {
+        totalPriceEl.style.display = 'none';
+    }
+}
+
+function fmt(n) {
+    if (n >= 100) return n.toFixed(2);
+    if (n >= 10)  return n.toFixed(3);
+    return n.toFixed(4);
+}
+
+// Init
+renderInputs();
+items = loadItems();
+renderList();
+
+// ลงทะเบียน service worker เพื่อให้ใช้งานออฟไลน์ได้
+window.addEventListener('load', () => {
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(e => console.warn('SW register failed', e));
+    }
+});
+</script>
+</body>
+</html>
